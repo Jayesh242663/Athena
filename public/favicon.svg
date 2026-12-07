@@ -1,0 +1,49 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 512 512"
+  fill="none"
+>
+  <rect
+    width="512"
+    height="512"
+    rx="112"
+    fill="#000000"
+  />
+
+  <!-- ATHENA A -->
+  <path
+    d="
+      M 128 382
+      L 256 110
+      L 384 382
+      L 342 382
+      L 256 205
+      L 170 382
+      Z
+    "
+    fill="#FFFFFF"
+  />
+
+  <!-- Knowledge node -->
+  <circle
+    cx="256"
+    cy="318"
+    r="22"
+    fill="#FFFFFF"
+  />
+
+  <!-- Connections -->
+  <path
+    d="M 242 335 L 205 374"
+    stroke="#FFFFFF"
+    stroke-width="7"
+    stroke-linecap="round"
+  />
+
+  <path
+    d="M 270 335 L 307 374"
+    stroke="#FFFFFF"
+    stroke-width="7"
+    stroke-linecap="round"
+  />
+</svg>

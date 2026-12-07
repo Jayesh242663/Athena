@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" class="dark" style="background-color: #171717; color: #fff;">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATHENA — AI Knowledge Intelligence Platform</title>
+  <meta name="description"
+    content="Athena — Liquid Intelligence Platform. Next-generation knowledge synthesis, document analysis, and multi-source verification." />
+
+  <!-- Google Fonts Preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    @font-face {
+      font-family: 'Material Symbols Outlined';
+      font-style: normal;
+      font-weight: 100 700;
+      font-display: swap;
+      src: url('/fonts/material-symbols-outlined.woff2') format('woff2'),
+           url('https://fonts.gstatic.com/s/materialsymbolsoutlined/v369/kJEhBvYX7BgnkSrUwT8OhrdQw4oELdPIeeII9v6oFsI.woff2') format('woff2');
+    }
+
+    /* Zero-flash icon protection: prevent raw ligature text from displaying before font is loaded */
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-display: swap;
+      width: 1em;
+      height: 1em;
+      box-sizing: content-box;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* Keep icon text invisible until font is ready */
+    html:not(.fonts-loaded) .material-symbols-outlined {
+      visibility: hidden !important;
+    }
+  </style>
+
+  <script>
+    (function () {
+      if ('fonts' in document) {
+        if (document.fonts.check('24px "Material Symbols Outlined"')) {
+          document.documentElement.classList.add('fonts-loaded');
+        } else {
+          document.fonts.load('24px "Material Symbols Outlined"').then(function () {
+            document.documentElement.classList.add('fonts-loaded');
+          }).catch(function () {
+            document.documentElement.classList.add('fonts-loaded');
+          });
+          // Safety timeout so icons never get stuck hidden even on slow networks
+          setTimeout(function () {
+            document.documentElement.classList.add('fonts-loaded');
+          }, 1000);
+        }
+      } else {
+        document.documentElement.classList.add('fonts-loaded');
+      }
+    })();
+  </script>
+</head>
+
+<body style="margin: 0; background-color: #171717; color: #fff; min-height: 100vh; overflow-x: hidden;">
+  <div id="root"></div>
+  <script src="/env-config.js"></script>
+  <script type="module" src="/Frontend/src/main.jsx"></script>
+</body>
+
+</html>

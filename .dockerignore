@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-ssr
+.git
+.agents
+.claude
+Backend
+.env
+.env.*
+!.env.example
+*.log
+.vscode
+.idea
+.DS_Store
