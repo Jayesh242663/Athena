@@ -1,5 +1,5 @@
 # Stage 1: Build Vite React application
-# Note: Build with repo root as context: docker build -f Frontend/Dockerfile .
+# Build with Frontend as context: docker build ./Frontend
 FROM node:22-alpine AS builder
 
 WORKDIR /app
@@ -28,7 +28,7 @@ ENV PORT=8080 \
     VITE_SUPABASE_ANON_KEY="" \
     VITE_API_BASE_URL=""
 
-COPY Frontend/docker-entrypoint.sh /docker-entrypoint.d/40-athena-nginx.sh
+COPY docker-entrypoint.sh /docker-entrypoint.d/40-athena-nginx.sh
 RUN sed -i 's/\r$//' /docker-entrypoint.d/40-athena-nginx.sh \
     && chmod +x /docker-entrypoint.d/40-athena-nginx.sh
 

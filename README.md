@@ -23,6 +23,7 @@
 - [3. Local Development](#3-local-development)
 - [4. Docker Compose Deployment](#4-docker-compose-deployment)
 - [5. Google Cloud Run Deployment (Option 1: Same-Origin Nginx Proxy)](#5-google-cloud-run-deployment-option-1-same-origin-nginx-proxy)
+- [6. Vercel Deployment (Frontend)](#6-vercel-deployment-frontend)
 - [API Overview](#api-overview)
 
 ---
@@ -88,7 +89,20 @@ Athena/
 │   └── system_prompt/           # Base preamble, response format spec, and 20 reasoning mode prompts
 ├── Frontend/
 │   ├── Dockerfile               # Multi-stage Node 22 build + Nginx 1.27 runtime
+│   ├── .dockerignore
+│   ├── .env.example             # Frontend environment template
 │   ├── docker-entrypoint.sh     # Runtime /env-config.js generator & Nginx /api/ proxy setup
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── vercel.json              # Vercel Vite build + SPA rewrite config
+│   ├── vite.config.js
+│   ├── public/
+│   │   ├── env-config.js        # Default runtime config placeholder for local Vite dev
+│   │   ├── favicon.svg
+│   │   ├── icons.svg
+│   │   └── fonts/
 │   └── src/
 │       ├── App.jsx              # Routing (/login, /signup, /reset-password, /try, /onboarding, /*)
 │       ├── supabaseClient.js    # Runtime + build-time Supabase client initialization
@@ -97,19 +111,8 @@ Athena/
 │       ├── context/             # AuthContext
 │       ├── pages/               # HomePage, LibraryPage, GraphPage, DataVisualizerPage, SettingsPage, GuestChatPage
 │       └── utils/               # apiClient (runtime/env API base), deviceFingerprint
-├── public/
-│   ├── env-config.js            # Default runtime config placeholder for local Vite dev
-│   ├── favicon.svg
-│   ├── icons.svg
-│   └── fonts/
-├── .env.example                 # Frontend environment template
-├── .dockerignore
 ├── .gitignore
-├── docker-compose.yml           # Local/VM stack: redis + backend + frontend
-├── eslint.config.js
-├── index.html
-├── package.json
-└── vite.config.js
+└── docker-compose.yml           # Local/VM stack: redis + backend + frontend
 ```
 
 ---
@@ -138,7 +141,7 @@ Database `.sql` scripts are excluded from Git via [.gitignore](.gitignore). See 
 
 Copy the example files and fill in your credentials. **Never commit `.env` files or place `SUPABASE_SERVICE_ROLE_KEY` in frontend environment variables.**
 
-### Frontend (`.env` from [.env.example](.env.example))
+### Frontend (`Frontend/.env` from [Frontend/.env.example](Frontend/.env.example))
 
 | Variable | Description | Default / Example |
 |---|---|---|
@@ -173,7 +176,7 @@ Copy the example files and fill in your credentials. **Never commit `.env` files
 
 ## 3. Local Development
 
-In local development, Vite proxies `/api` requests to `http://127.0.0.1:8000` automatically (configured in [vite.config.js](vite.config.js)).
+In local development, Vite proxies `/api` requests to `http://127.0.0.1:8000` automatically (configured in [Frontend/vite.config.js](Frontend/vite.config.js)).
 
 **Terminal 1 — Backend:**
 ```bash
@@ -186,8 +189,9 @@ uvicorn main:app --reload --port 8000
 
 > Set `ENVIRONMENT=development` in `Backend/.env` locally if you want interactive Swagger docs at `http://127.0.0.1:8000/docs` and relaxed localhost CORS regex matching.
 
-**Terminal 2 — Frontend (at repository root):**
+**Terminal 2 — Frontend:**
 ```bash
+cd Frontend
 npm install
 npm run dev
 ```
@@ -219,8 +223,8 @@ Build each container image individually:
 # Backend
 docker build -t athena-backend ./Backend
 
-# Frontend (must use repository root as build context)
-docker build -f Frontend/Dockerfile -t athena-frontend .
+# Frontend (build directly from the Frontend directory)
+docker build -t athena-frontend ./Frontend
 ```
 
 > **Scaling note:** Keep `--workers 1` on `backend` (default in [Backend/Dockerfile](Backend/Dockerfile)) until `GuestSandbox` ephemeral document storage is externalized from process memory.
@@ -238,7 +242,7 @@ In this setup, the browser only talks to the **Frontend** Cloud Run URL. At cont
      - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
      - `GEMINI_API_KEY` and/or `OPENAI_API_KEY`
      - Optional: `REDIS_URL`
-2. **Deploy Frontend ([Frontend/Dockerfile](Frontend/Dockerfile) with repository root `.` build context)**:
+2. **Deploy Frontend ([Frontend/Dockerfile](Frontend/Dockerfile) using `Frontend/` as build context)**:
    - Set runtime environment variables in Cloud Run (**Variables & Secrets**):
      - `BACKEND_URL=https://<backend-service>.run.app` (trailing slashes are stripped automatically)
      - `VITE_SUPABASE_URL=https://<your-project>.supabase.co`
@@ -247,6 +251,19 @@ In this setup, the browser only talks to the **Frontend** Cloud Run URL. At cont
 3. **Update CORS & Supabase Redirect URLs** once the Frontend URL is assigned:
    - Set `CORS_ORIGINS=https://<frontend-service>.run.app` on the Backend service.
    - Add `https://<frontend-service>.run.app/**` (including `/reset-password`) to **Supabase Dashboard → Authentication → URL Configuration → Redirect URLs**.
+
+---
+
+## 6. Vercel Deployment (Frontend)
+
+The `Frontend/` folder is self-contained with its own `package.json`, `vite.config.js`, `index.html`, `public/`, and [vercel.json](Frontend/vercel.json):
+
+1. In **Vercel → Project Settings → General → Root Directory**, set it to `Frontend` (or deploy directly from a standalone frontend repo synced from `Frontend/`).
+2. Add **Environment Variables** in Vercel:
+   - `VITE_SUPABASE_URL=https://<your-project>.supabase.co`
+   - `VITE_SUPABASE_ANON_KEY=<your-anon-key>`
+   - `VITE_API_BASE_URL=https://<your-backend-cloudrun-url>`
+3. Update **Backend `CORS_ORIGINS`** to include `https://<your-app>.vercel.app`, and add `https://<your-app>.vercel.app/**` to Supabase Auth **Redirect URLs**.
 
 ---
 
