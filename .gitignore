@@ -88,3 +88,6 @@ test_*.py
 *.spec.jsx
 *.spec.ts
 *.spec.tsx
+
+# 9. GitHub Workflows & Config
+.github/
